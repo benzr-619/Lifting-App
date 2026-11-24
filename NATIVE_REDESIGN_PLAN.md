@@ -164,8 +164,14 @@ Every progression shows its reason in one line: "16 at 60 → 65 lb next time."
 
 The app offers the swap only when it's valid. Otherwise the schedule decides.
 
+**Early run (revised 2026-11-24).** A run on a no-run day is auto-swapped onto tomorrow only if the guards pass *and* it meets tomorrow's completion bar: ≥80% of planned for a long-run or block day (the capped plan in deload), any distance for other run days. Otherwise it gets no cycle credit and tomorrow's run stays open.
+
 **Bike swap.**
-- Allowed for an *easy* run only, never the long run or a structural block.
+- **Easy for easy:** an E ride may replace an *easy* run, never the long run or a structural block.
+- A T/X ride is never a swap by default. It's cross-training: no cursor credit, Z3+ minutes against the ledger, and it counts toward the hard-session budget with the usual spacing warnings. A T ride on an unrun easy-run day asks "Count as today's easy-run swap?"; if confirmed (and the ledger allows it), the swap is credited and the ride still counts as hard. An X ride never swaps.
+- Duration: aim for 1–1.25× the replaced run at easy pace, capped at 45 min. Credit floor 0.9×. Too long is credited with a note, and every minute counts in the ledger.
+- Swaps stay **under 50% of the cycle's planned run sessions**. Over it, "Can't run?" shows no bike tier, with the reason.
+- X rides are locked until phase 6, then at most 1 per cycle.
 - Advances the cursor, logs 0 run miles.
 - Offered after the release-valve tiers: full run, then short run (≥50% of planned and ≥2 mi, which counts as a run day with actual miles), then bike.
 
@@ -175,7 +181,7 @@ The app offers the swap only when it's valid. Otherwise the schedule decides.
 |---|---|
 | Clean | No flare, rest budget OK, ≥80% of planned miles run, long run and any structural block done as runs |
 | Neutral | 50–79% run, a key run missed, or illness. Clean count kept, not reset |
-| Low dose | <50% run. Neutral, plus a warning |
+| Low dose | <50% run. Neutral, plus a warning. Worse grade wins: this holds even if the only miss is a short long run |
 | Step back | 2 consecutive low-dose cycles → next cycle one phase lower |
 | Dirty | Flare. Existing deload/regress rules |
 
@@ -183,9 +189,9 @@ From mid-cycle, the Block screen shows projected run miles vs plan with the prot
 
 **Bike ledger (own load account).**
 - Tracked per cycle as Z1–2 minutes and Z3+ minutes.
-- Start at ≤2 rides × 30–45 min, Z1–2 only.
-- Change one variable per cycle, and total minutes rise ≤20–25% per cycle.
-- Z3+ only after 2 ledger cycles.
+- **A minutes budget, not a ride count (revised 2026-11-24).** Starts at 90 min, Z1–2 only; the number of rides is unconstrained.
+- Step up only after a cycle with rides that was flag-free *and* stayed within its minutes: +20%. Flag-free but over budget → hold the step. A flag drops one step. One variable per step: minutes *or* the Z3+ unlock. So 90 → 108 → 108 with Z3+ unlocked (30 min, one class) → 129 → 155 …
+- Z3+ unlocks at step 2 (after 2 flag-free ledger cycles within budget).
 - Over the ledger → no bike swap offered: run (short run counts) or rest.
 - **Gate change vs the protocol:** no morning knee-pain input (Ben, 2026-11-22: pain is rare enough not to build in). Ledger progression instead gates on **no flagged run or flagged ride in the cycle**. Rides get the same Clean/Flagged prompt as runs, and a flagged ride follows existing flare rules. A flagged ride or run means the next cycle's ledger drops back one step.
 
@@ -283,6 +289,7 @@ Each phase gets one Claude Code session. Hand Claude Code this file first: *"Rea
 - **No swap across a cycle boundary** (day 8 ↔ next day 1 stays blocked; the cycle is the grading unit). Add a Today heads-up on a day-8 non-run day: "Tomorrow starts a new cycle. A run today won't count; save it for tomorrow."
 - **Any run distance completes the day.** Short-run thresholds are guidance only, and grading reflects the low miles. A short run on a long-run/block day does not count as that key run being done.
 - **Bike ledger numbers match the Winter Protocol:** 90 min start, ≤20% per step, Z3+ after 2 flag-free ledger cycles (~one 30-min class). Also verify the protocol's conversion: a swap ride = 1–1.25× the replaced run's duration, capped at 45 min.
+- **Follow-ups (2026-11-24), merged to main:** early runs need tomorrow's completion bar; worse grade wins under 50%; the ledger is a minutes budget with one variable per step, growing only after a flag-free cycle within budget; swaps <50% of planned runs; X locked until phase 6, 1 per cycle; swap credit floor 0.9×; easy-for-easy swaps with a T-ride confirm. §4a is updated to match. Migration 015.
 - Uncredited runs' miles are excluded from grading but still count for flags and the hard-session budget.
 - The untested screens (Can't-run sheet, gap re-entry confirm, Travel toggle) get demo-data scenarios so they can be exercised in the simulator.
 
