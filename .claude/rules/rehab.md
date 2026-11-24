@@ -122,6 +122,8 @@ Structural test windows live in `lift.structural_test_windows` (migration 005) �
 
 `plan_state.last_cycle_outcome` ('clean' | 'neutral' | 'dirty') tracks the last completed cycle result and is displayed in `rProgressSummary`. Forward-looking only — historical `clean_cycles_completed` is not retroactively adjusted.
 
+**Gotcha (fixed 2026-11-24, LiftNative migration 021):** `lift.structural_test_windows` had no SELECT grant for `authenticated`, so the PWA's read returned 403 and `windowsRes.data || []` silently became "no windows". The neutral rule for phases 2 and 5 was not enforced before that date; it is now.
+
 Active seeded windows:
 - Phase 2, days 1→2: Day1(4.0mi)→Day2(2.0mi) back-to-back run test
 - Phase 5, days 1→3: Triple consecutive-day block (5.5→3.5→4.0mi)
