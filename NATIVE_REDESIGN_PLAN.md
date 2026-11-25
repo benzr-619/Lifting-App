@@ -2,11 +2,15 @@
 
 Status: draft v1, 2026-11-20. Built from the consultant interview in the Lifting App project. Supersedes nothing yet. The PWA stays live until cutover (Phase 8).
 
-**Where things stand (2026-11-24):**
-- Phases 0–4 are merged to `LiftNative` main. 4b (winter rules) is finishing review fixes, then merges. Everything runs in shadow mode: no live cursor writes.
-- **Lifts are logged in the native app only.** Runs and rehab stay in the PWA until cursor cutover.
-- **Pending real-device checks:** Supabase writes on the first real lift (Ben away ~1 week); HealthKit run/ride import against real data.
-- **Next:** Phase 6 prompt handed to Claude Code 2026-11-24 (running unattended) · Block + Progress mockups **approved 2026-11-24** (https://claude.ai/artifact/2eUuQshT7hubEbUELJL5L2) → Phase 5 prompt issued · widget mockup → 6b · cursor cutover after 4b + verified imports · Phase 7 · Phase 8.
+**Where things stand (2026-11-25):**
+- **Merged to `LiftNative` main:** Phases 0–6 (4b follow-ups, `shadow-validation`, cursor writer, Phase 6, Phase 5 included), the can't-run gates + text cleanup, and the rest-timer alerts. Migrations through 024. `native_cursor_live` is **off**: the PWA still owns the cursor.
+- **On `phase-6b-widget`, needs review + merge:** Phase 6b, mantras + home-screen widget. Migration **025 is already applied** to the live DB. Report: `LiftNative/PHASE6B_REPORT.md`.
+- **Lifts are logged in the native app only.** Runs and rehab stay in the PWA until cutover. Daily rule until then: open the PWA first, then native; never lift in the PWA.
+- **Critical path to switching:** shadow chip green or explained over several days → first real-device lift write verified → cutover per `LiftNative/SHADOW_AND_CUTOVER.md`. Phases 6b and 7 are not needed to switch.
+- **Next:** review + merge 6b → fix the wallpapers (§6, Phase 6b result) → Phase 7 → Phase 8.
+- **Migration numbering:** next free number is **026**. Every session checks `supabase/migrations` on main and the live DB before numbering.
+- **Pending real-device checks:** Supabase writes on the first real lift; HealthKit run/ride import against real data (the shadow check exercises this daily); the 6b list in its report (widget overnight, tap with the app closed, dark wallpaper match).
+- **`LATER_IDEAS.md` is not in either repo** (the 6b prompt pointed at it for a tasks section on the widget). Add it here if a later phase should read it.
 - **Workflow:** the planning chat makes decisions and records them here; Claude Code builds one phase per session and writes `PHASE*_REPORT.md`; Ben brings reports back for review. Planning-side files are written twice and verified, because the sync has dropped single writes.
 
 ---
@@ -17,8 +21,8 @@ Status: draft v1, 2026-11-20. Built from the consultant interview in the Lifting
 |---|---|
 | Center of gravity | Strength training first, run schedule/progression second, rehab optional. |
 | Knee | Pain stays at 1–2 with no swelling. The remaining risk is mileage creep. Keep the **mileage-patience** machinery (8-day cycle, rest-day budget, clean-cycle phase advance, flagged-run deload/regress). Drop the morning pain/swelling gate, ROM stages, and readiness traffic light. |
-| Check-in | Journaling only: mood faces plus 2 prompts. Changes nothing in the plan. Shows the **mantra of the day** (added 2026-11-22). |
-| Home-screen widget | Mantra of the day + today's intended workout (lift day, run miles/type). Added 2026-11-22. |
+| Check-in | Journaling only: mood faces plus 2 prompts. Changes nothing in the plan. Picks the **mantra of the day** (added 2026-11-22): one is required to save, and a new one can be written right there (2026-11-25). |
+| Home-screen widget | "Check in" cue until today's check-in is saved, then the mantra of the day, plus today's intended workout (lift day, run miles/type). Added 2026-11-22, cue rule and Hybrid mockup 2026-11-25. |
 | Status | Manual **Sick** and **Ski/Travel** on/off only. Deload stays automatic (flagged run). Injured is handled by discussion, not built in. |
 | Progression | Remove the subjective "confirm" tap. A per-exercise set-3 target T decides (§4). |
 | Progress view | Per-exercise history, plus a progression nudge inside the active workout. |
@@ -61,7 +65,7 @@ Additive migrations only. Nothing is dropped, so history stays readable. Retired
 - `status_events`: type, started_on, ended_on, note. An audit trail for the status button.
 - `health_daily`: date, sleep_min, resting_hr, weight_lb, hrv NULL, stress NULL, body_battery NULL, source. Garmin-only fields are filled in Phase 7.
 - `rehab_log`: date, exercise_key, done BOOL. Optional checklist; replaces the localStorage rehab state.
-- `mantras`: id, text, active BOOL, sort_order. Ben's own mantras, edited in Settings. `checkins` gains `mantra_id`. Seed, in this order: *Love the grind* · *Abandon the self* · *You can just do things* · *Flow* · *Be bored* · *Do hard things*.
+- `mantras` (migration 025): id, text (≤ 60 characters), active BOOL, sort_order. Ben's own mantras, edited in Settings or written in the check-in; turned off, never deleted. `checkins` gains `mantra_id`. Seed, in this order: *Love the grind* · *Abandon the self* · *You can just do things* · *Flow* · *Be bored* · *Do hard things*.
 - `rides`: hk_uuid (unique), date, duration_min, ride_type (E | T | X), z3plus_min, replaces_plan_day NULL, outcome (clean | flagged | NULL), source. Peloton/Garmin write cycling workouts to Apple Health; ride type is one tap after import.
 
 **Retired (kept, unread):** `daily_log.knee_pain_level`, `joint_fullness`, `activity_type`, `cross_training_completed`; views `v_readiness`, `v_phase_ready` (logic moves into the Swift engine).
@@ -216,13 +220,17 @@ Visual direction: the bold color-block mockup (`mockup-bold-blocks.html`). The p
 
 **Design system:** a single `DesignSystem.swift` (color tokens incl. dark-mode variants, type scale, spacing, radii, card/button/chip styles) extracted from the mockup. Every screen uses it; no raw colors or fonts in views. Screens the mockup doesn't cover get a mockup review before their phase (Block, Progress, widget); the rest are built from the design system and adjusted on the phone.
 
-1. **Today:** status pill (normal / deload / sick / travel; tap → Sick or Ski/Travel on/off) plus a Phase · Day badge. Lift hero with Start or Resume. Run card showing planned miles, which flips to actual miles when Health has the run, with a Clean/Flagged tap. On an easy-run day, a "Can't run?" link opens the release-valve tiers (short run → bike swap if the ledger allows) and the guarded adjacent swap when valid. A rehab row of optional chips. A check-in prompt if not done.
+1. **Today:** status pill (normal / deload / sick / travel; tap → Sick or Ski/Travel on/off) plus a Phase · Day badge. Lift hero with Start or Resume. Run card showing planned miles, which flips to actual miles when Health has the run, with a Clean/Flagged tap. On an easy-run day, a "Can't run?" link opens the release-valve tiers (short run → bike swap if the ledger allows) and the guarded adjacent swap when valid. A rehab row of optional chips. A check-in prompt if not done; once it is, the mantra takes the greeting's place.
 2. **Block:** replaces Calendar. The current 8-day cycle in order, plus rest-day budget (used/2), clean cycles toward the next phase (n/2), **run miles vs plan with the 80%/50% projection**, hard-session count (n/2), and bike ledger use. Upcoming phase preview. No free reordering.
 3. **Workout:** the mockup's log-set screen. Set 3 shows its target T ("aim for 16, stop if form breaks") and a Paused toggle. A progression strip: last 6 sessions of this exercise as a sparkline, plus "next milestone" (e.g., "16 at 60 → 65 lb next"). The rest timer launches a Live Activity: lock screen and Dynamic Island countdown, a local-notification chime, and Skip and +30s buttons.
 4. **Progress:** per-exercise history (Swift Charts) of set-3 weight over time with reps overlaid, weekly run mileage vs plan, and a `maxed` flag list.
-5. **Check-in:** 5 mood faces, "Grateful for…", "Today I want to…". A journal history list.
-6. **Home-screen widget** (WidgetKit, small + medium): mantra of the day (before today's check-in it keeps showing the last pick, with a subtle "choose today's" cue), plus today's plan ("Lift · Day 2", "Run 3 mi easy" / "Rest"). Data comes from an App Group cache the app writes on every launch and data change, including the next 7 days precomputed, so the widget rolls over at midnight without the app being opened. Tap → Today.
-7. **Settings → Advanced:** the cursor editor and session re-date/delete from the old long-press panel. Still deliberate, so they're buried in Settings rather than a gesture.
+5. **Check-in:** mantra chips (one tap; "+ New" writes one, which joins the list), 5 mood faces, "Grateful for…", "Today I want to…". Mantra and mood are required to save. A journal history list that shows each day's mantra.
+6. **Home-screen widget** (WidgetKit, small + medium; rewritten 2026-11-25). Type only on the `paper` background, no cards or chips. Mockup: the Hybrid artboard, https://claude.ai/artifact/HxEY4DtP4xeTjdWCiDKMf8.
+   - Top: a "Check in" cue (coral, → arrow) until today's check-in is saved, then today's mantra big, with a trailing period. *(Replaces "keep showing the last pick with a subtle cue".)*
+   - Bottom: the plan as one line with dots: coral = lift, blue = run, hollow ring = rest ("Lift · Day 2", "Run · 3 mi easy"; small: "Lift 2", "3 mi", "5.9 mi · Long"). In Clear/Tinted the run dot is a hollow ring. Sick/Travel show a ring with that word.
+   - Data: an App Group cache the app writes on every Today load and check-in save, with 7 days precomputed (assuming the plan gets done). It rolls back to the cue at midnight without the app being opened. The payload is one "today" struct with optional sections (mantra, plan), so a tasks section can be added later. No to-do tables are read.
+   - Tap → check-in if it isn't done, otherwise Today.
+7. **Settings:** the mantra editor (add, edit, reorder, turn off; no deletes) and the plateau switch. **Settings → Advanced:** the cursor editor and session re-date/delete from the old long-press panel. Still deliberate, so they're buried in Settings rather than a gesture.
 
 ## 6. Build plan
 
@@ -316,6 +324,16 @@ Each phase gets one Claude Code session. Hand Claude Code this file first: *"Rea
 **Phase 6b: Mantras + home-screen widget.** *Gate: widget mockup (small + medium) reviewed with Ben first.*
 > Add `mantras` table + Settings editor, mantra picked in the morning check-in (one tap from the seeded list) and shown on Today, and a WidgetKit home-screen widget (small/medium) showing mantra + today's plan from an App Group cache with a 7-day precomputed timeline. Reuse the existing widget extension target.
 
+**Phase 6b result (2026-11-25): on `phase-6b-widget`, not merged** (305 engine tests, 38 new; migration 025 applied; checked on a simulator home screen in light, dark, Clear and Tinted). Report: `LiftNative/PHASE6B_REPORT.md`. Decisions from review:
+- **A mantra is required to save a check-in,** because a new one can be written there. Text already in the list is reused (and turned back on if it was off).
+- The mockup gate is closed: the Hybrid artboard is the spec (§5 item 6).
+- **Wallpapers to fix so they match the widget.** `Lifting App/Claude outputs/lift-wallpaper-light.png` and `-dark.png` are flat `paper` (`#F3ECD8` / `#121A16`), and so is the widget, but iOS lays a glass sheen over every widget background and an app can't turn it off. Measured in the simulator (iOS 27): light `#F4EEDC`, nearly even; dark a gradient, `#303633` at the top to `#1E2522` at the bottom. To do:
+  1. On Ben's phone, set the current wallpapers, add both widget sizes, and take a home-screen screenshot in light and in dark. Trust these over the simulator numbers.
+  2. Sample the widget's background in each, top, middle and bottom, away from text and edges.
+  3. Regenerate both PNGs (1320 × 2868, or the phone's own size) flat in the **middle** sample; about `#F4EEDC` and `#272E2A` if the phone agrees with the simulator. Overwrite the old files.
+  4. Dark can't match everywhere, because the sheen is a gradient and a wallpaper under two widgets can't follow it. If the edges still show, lower the widget's own dark background (say `#0A0F0C`) so the sheen lands nearer `#121A16`, then resample. That is a new `DS` token used only by the widget; the app's `paper` stays as it is.
+  5. Change wallpapers and not the light widget; light is already close.
+
 **Phase 7: Health capture + Garmin.**
 > Write daily HealthKit summaries to `health_daily`. Then build a Supabase edge function on a nightly cron that pulls Garmin Personal API health + activity summaries into `health_daily` and `runs`. First verify and report which fields are actually returned (especially HRV, stress, and post-run feel/perceived effort) before writing schema for them.
 
@@ -332,5 +350,5 @@ Run both apps in parallel for one full 8-day cycle and compare cursor and weight
 - Progression = set-3 target T per exercise (Epley-derived, capped at goal+5), no RIR. Pause rule as in §4.
 - Winter Protocol written (2026-11-20). Engine rules folded into §4a (2026-11-22). No morning knee-pain input; ledger gates on flags. Run sequence stays fixed with a guarded adjacent swap only. Bike swaps are a sanctioned, budgeted substitute (distinct from the retired tennis-as-run).
 - No interim changes to the PWA (2026-11-22). All effort goes to the native app; until Phase 4b, winter rules are followed manually from the Winter Protocol.
-- Mantra of the day is picked by Ben in the morning check-in (not auto-rotated). Widget shows mantra + today's plan (2026-11-22).
+- Mantra of the day is picked by Ben in the morning check-in (not auto-rotated). Widget shows mantra + today's plan (2026-11-22). A pick is required; a new one can be written in the check-in (2026-11-25).
 - Knee tracking deliberately left out to keep the app uncluttered. If the knee trajectory reverses, that triggers a design conversation, not an automatic feature.
