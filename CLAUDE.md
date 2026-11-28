@@ -61,6 +61,7 @@ Singletons enforced by `singleton_guard BOOLEAN UNIQUE`.
 Read `.claude/rules/progression.md` when working on the progression engine, amber suppression, or exercise skipping.
 Read `.claude/rules/rehab.md` when working on the rehab cursor, flare handling, or readiness gate.
 Read `.claude/rules/frontend.md` when working on JS conventions, render model, timers, or styling.
+Read `.claude/rules/data.md` before adding `lift` tables, policies or foreign keys (RLS form, FK indexes).
 
 **Progression engine** (`runProgressionEngine`, `progressionVariant`, `classicTargets`, `repFloor`): two modes (rep-ladder vs classic catch-up); catch-up advances set3→set2→set1; 5 lb increments only; opt-in via user confirmation; stall/deload automatic. Deload freeze applies to **knee-loading exercises only** (`isKneeLoading`), not blanket. ROM depth gate (`progression_hold_until_phase`) keys off `rom_stage`, not `current_phase` — front squats and single-leg bench squat require `rom_stage = 3` (Full ROM), independent of phase advance.
 
