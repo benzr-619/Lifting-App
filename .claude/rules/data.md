@@ -11,3 +11,9 @@ The `public.*` policies on this instance belong to another app: leave them alone
 `checkins(user_id, mantra_id)`. A new FK needs a covering index (advisor `unindexed_foreign_keys`).
 Re-run the performance advisor (Supabase MCP `get_advisors`, project `copzqbnjoakvcrvmedev`) after DDL.
 Fresh indexes show as "unused index" (INFO) until queries hit them; that's expected.
+
+## Grind and Flow tables Lift writes (2026-12-07, LiftNative `mantra-widget`)
+The mantra widget's Meditate/Spanish check-offs insert into and delete from `public.archive` and
+`public.task_events` (Grind and Flow's own tables, same auth user). This is the only exception to
+"leave `public.*` alone": Lift touches only rows it can match by title + Area Home + date, and never
+changes those tables' policies or schema. `public.archive.user_id` has no default, so inserts send it.
