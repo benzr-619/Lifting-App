@@ -86,7 +86,7 @@ Additive migrations only. Nothing is dropped, so history stays readable. Retired
   - Y raise: 15 → 25 reps at 10 lb. Reps only, no load jump; a 50% jump isn't sensible on 5 lb dumbbell increments. Optional finisher, so it can sit there.
   - Light loads with high reps grow muscle about as well when the set ends near failure (Schoenfeld 2017, *J Strength Cond Res*), so the wide range costs nothing for these aesthetics-driven lifts.
 - T is recomputed every session from w, so it **shrinks as weights climb**. This retires the 20% classic/rep-ladder mode switch; both become the same rule.
-- Catch-up (set 2 → set 1 to their ramp targets at goal reps), stall/deload, the 80 lb cap and `maxed` are unchanged.
+- Catch-up (set 2 → set 1 to their ramp targets at goal reps), stall/deload, the 80 lb cap and `maxed` are unchanged. *(2026-12-13: stall/deload is now judged on set 3 in every state; see the revision below.)*
 - Knee-loading lifts (front squat, single-leg bench squat, push press): stop at T. Never go past it, since extra reps near failure add load with no extra information.
 
 Current targets:
@@ -111,13 +111,14 @@ Plank (stance) and ab roller (bodyweight) are unchanged.
 
 **Per-exercise flags (same rule, different cue):**
 - *Form-limited* (renegade rows, Russian twists, single-leg RDL, single-leg bench squat, lateral lunge): the set ends at the first rep where balance or position breaks, not when the muscle fails. That's the cue shown on set 3.
-- *Superset* (lateral raise + curl): the anchor (lateral raise) decides; curl **copies** its weights set-for-set. It's one pair of dumbbells with no re-dialing mid-superset, and curl comes second on fatigued arms, so equal load fits (Ben, 2026-11-23).
+- *Superset* (lateral raise + curl): the anchor (lateral raise) decides; curl **copies** its weights set-for-set. It's one pair of dumbbells with no re-dialing mid-superset, and curl comes second on fatigued arms, so equal load fits (Ben, 2026-11-23). Rep targets are per exercise: each gets its own "+1" from its own last set 3 (2026-12-13).
 - *Side finding:* `isKneeLoading` matches "romanian deadlift," but the exercise is named "Single-leg RDL," so it has never been treated as knee-loading. That's probably clinically fine (hip-dominant), but make it explicit in the port.
 
-**Plateau detection (separate from the acute stall/deload):**
-- **Definition:** no progression event of any kind (set-3 jump *or* set-2/set-1 catch-up step) in the exercise's last 8 sessions. Counted in sessions, not weeks, because lift frequency varies with shifts.
-- Using "any event" means the multi-session catch-up phases, where set-3 weight stays flat by design, can't trigger false plateaus.
-- Sessions in deload or Sick don't count toward the 8.
+**Plateau detection (separate from the acute stall/deload; revised 2026-12-13):**
+- **Definition:** no new set-3 e1RM best (Epley, `w × (1 + reps/30)`) in the exercise's last **6 eligible sessions**. Counted in sessions, not weeks, because lift frequency varies with shifts.
+- **Eligible:** set 3 done, and not a deload, Sick or Travel session. The best is compared against eligible sessions only.
+- e1RM rises inside catch-up phases (set-3 reps climb at a flat weight), so catch-up no longer needs the "any event" workaround. A jump only counts as a best if e1RM actually rises (30 × 15 = 45 → 35 × 8 = 44.3 is not a best).
+- *Replaces* (2026-11-20): "no progression event of any kind in the last 8 sessions". Progress → exercise shows the set-3 e1RM trend line (new bests marked, non-eligible sessions faint) and "n / 6 since last e1RM best".
 
 **Response: a 6-session trial of a second working set.**
 - Set 2 moves to the set-3 weight with a goal-reps target, so there are two hard sets and the target stays objective.
@@ -136,8 +137,27 @@ Plank (stance) and ab roller (bodyweight) are unchanged.
 - A breath at lockout without setting the weight down (≤ ~3 s) still counts.
 - Setting the weight down, or any longer pause, ends the set. Log the reps done before it.
 - A "paused" toggle lets you record extra reps; a paused set never counts toward T.
+- *2026-12-13:* Ben enters only the reps that count, so the rep target and e1RM use the reps as entered; the paused flag only blocks the advance.
 
 Every progression shows its reason in one line: "16 at 60 → 65 lb next time."
+
+**Contract revision (2026-12-13, planned in the Claude.ai project chat).** The advance rule above is unchanged: hit T clean on set 3 → advance. What changes is the number you aim at, how set 2 is judged, and what counts as a plateau.
+
+*Set-3 rep target ("+1").* Set 3 always has a target, shown big, with "Last: N" beside it and T small as the advance line. It's stored in `session_sets.target_reps` (sets 1–2 keep goal reps).
+- **Normal:** target = reps on the most recent set 3 at this same weight + 1, whatever the gap since then. If +1 ≥ T, the target is T.
+- **After a set-3 weight change and through catch-up:** target = min(goal, predicted reps at the new weight), never below the rep floor. Predicted = Epley from the last set 3 at the old weight (the jump session's), rounded down. Range lifts use the range low end as "goal". +1 resumes once catch-up completes. Examples: SL bench squat 15 @ 30 → 35 lb: 8. Lateral raise 20 @ 15 → 20 lb: 7. The same rule covers a stall deload or detrain (predicted ≥ goal → goal). No history at all → goal.
+- **A floor, not a stop:** keep going while form is clean. Knee-loading lifts (front squat, single-leg bench squat, push press) still stop at T.
+- **Results:** beat = "Win", match = "Solid", below = just the number. No failure styling anywhere except the stall rule.
+
+*Set 2 (and set 1).* A catch-up set that misses repeats its step next session. Nothing else: it never counts toward stall/deload and never blocks set 3. **Stall/deload is judged on set 3 in every state:** set 3 under the floor two sessions running → set 3 −10 % (catch-up included).
+
+*Superset.* Weights: the anchor decides, curl copies set-for-set (unchanged). Rep targets: each exercise's own +1 from its own last set 3; curl's never comes from lateral raise's reps. Only the anchor can stall/deload; curl reps are logged and shown, never acted on.
+
+*Detrain.* Threshold **21 calendar days** since the exercise was last done (was more than 14). The first session back after a detrain adds no stall strike. A Sick absence of 21 days or more detrains on return (was more than 14).
+
+*Unchanged:* stall/deload size (−10 %), catch-up order, 80 lb cap / flat ramp / `maxed`, glute-bridge graduation, knee-loading freezes, 5 lb increments, 60/180 s rests, the plateau response (6-session second-set trial, one suggestion at a time, dismissal muting).
+
+*Replay over 2026-06-04 → 12-13* (`LiftEngine` `HistoryReplayTests`): the revision changes no weight in the recorded history. Detrains would have been 1 instead of 3 (RDL 19 days and SL bench squat 16 days no longer trigger). The +1 target: native era 17 beat, 8 matched, 13 below.
 
 **Knee-aware freezes:** `isKneeLoading` stays. While in the automatic flagged-run deload, knee-loading progression is frozen and everything else progresses.
 
@@ -153,11 +173,11 @@ Every progression shows its reason in one line: "16 at 60 → 65 lb next time."
 **Sick button (the only manual status):**
 - On/off. While on, the cycle is paused: missed runs don't count against the rest budget or dirty the cycle, and nothing progresses or stalls.
 - It ends when you tap "I'm back". No fixed length.
-- If you were out more than 14 days, the existing detrain deload applies to lifts automatically. Writes `status_events`.
+- If you were out 21 days or more (more than 14 until 2026-12-13), the existing detrain deload applies to lifts automatically. Writes `status_events`.
 
 **Injured: not built.** That's a conversation, and the fixes go through Settings → Advanced.
 
-**Kept as-is:** detraining deload (>14 days), superset handling, stance progression, buffer/seam days.
+**Kept as-is:** detraining deload (≥ 21 days since 2026-12-13; was > 14), superset handling, stance progression, buffer/seam days.
 
 ### 4a. Winter rules (from the Winter Protocol, decided 2026-11-22)
 
