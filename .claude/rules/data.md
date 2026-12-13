@@ -20,3 +20,10 @@ changes those tables' policies or schema. `public.archive.user_id` has no defaul
 Widget taps don't write directly (2026-12-13): the extension flips the glyph and queues the tap in
 the App Group, and the app sends it on its next launch or foreground. A check-off can reach Grind and
 Flow hours late, stamped with the tap's time.
+
+## `goal_reps` on range lifts is stale (found 2026-12-13)
+Lateral raise has `goal_reps = 15` but `rep_range_low/high = 10/20`, floor 7; Curl (its superset partner, no range)
+also has 15. The native engine ignores `goal_reps` for range lifts (catch-up base = `rep_range_low`), but the app still
+uses `goal_reps` for the set 1–2 rep stepper and their stored `target_reps`. Set 3's `target_reps` is the "+1" rep
+target since the 2026-12-13 revision (NATIVE_REDESIGN_PLAN.md §4); before it, every native set stored `goal_reps`.
+Whether to set these two to 10 is Ben's open call. Don't change them silently.
