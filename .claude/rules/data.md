@@ -17,3 +17,6 @@ The mantra widget's Meditate/Spanish check-offs insert into and delete from `pub
 `public.task_events` (Grind and Flow's own tables, same auth user). This is the only exception to
 "leave `public.*` alone": Lift touches only rows it can match by title + Area Home + date, and never
 changes those tables' policies or schema. `public.archive.user_id` has no default, so inserts send it.
+Widget taps don't write directly (2026-12-13): the extension flips the glyph and queues the tap in
+the App Group, and the app sends it on its next launch or foreground. A check-off can reach Grind and
+Flow hours late, stamped with the tap's time.
