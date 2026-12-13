@@ -143,11 +143,13 @@ Every progression shows its reason in one line: "16 at 60 → 65 lb next time."
 
 **Contract revision (2026-12-13, planned in the Claude.ai project chat).** The advance rule above is unchanged: hit T clean on set 3 → advance. What changes is the number you aim at, how set 2 is judged, and what counts as a plateau.
 
-*Set-3 rep target ("+1").* Set 3 always has a target, shown big, with "Last: N" beside it and T small as the advance line. It's stored in `session_sets.target_reps` (sets 1–2 keep goal reps).
+*Set-3 rep target ("+1").* Set 3 always has a target, shown big, with "Last: N" beside it and T small as the advance line. It's stored in `session_sets.target_reps`.
 - **Normal:** target = reps on the most recent set 3 at this same weight + 1, whatever the gap since then. If +1 ≥ T, the target is T.
 - **After a set-3 weight change and through catch-up:** target = min(goal, predicted reps at the new weight), never below the rep floor. Predicted = Epley from the last set 3 at the old weight (the jump session's), rounded down. Range lifts use the range low end as "goal". +1 resumes once catch-up completes. Examples: SL bench squat 15 @ 30 → 35 lb: 8. Lateral raise 20 @ 15 → 20 lb: 7. The same rule covers a stall deload or detrain (predicted ≥ goal → goal). No history at all → goal.
 - **A floor, not a stop:** keep going while form is clean. Knee-loading lifts (front squat, single-leg bench squat, push press) still stop at T.
 - **Results:** beat = "Win", match = "Solid", below = just the number. No failure styling anywhere except the stall rule.
+
+*Three rep numbers, three jobs (Ben, 2026-12-13).* **Goal reps** (`exercises.goal_reps`) is the exercise's long-run goal and only changes when Ben decides (lateral raise and curl stay at 15). **T** is set 3's advance line. **Today's number** is what he should expect to hit today, so the screen never shows a number he can't hit: set 3's target above, and "Goal N" on sets 1–2. On sets 1–2 that's goal reps, except on the catch-up set being judged this session, where it's the last set 3's e1RM predicted at that set's weight, capped at goal reps and never below the rep floor (range lifts: the range low end). A ramp set well below set 3 predicts past goal, so it shows goal; lateral raise's catch-up sets are judged at 15 lb and show 15. All three sets store today's number in `target_reps`. A superset partner's set-3 target is bounded by its anchor's floor, not its own, since it never stalls (curl after 15 → 20: 7, not 12).
 
 *Set 2 (and set 1).* A catch-up set that misses repeats its step next session. Nothing else: it never counts toward stall/deload and never blocks set 3. **Stall/deload is judged on set 3 in every state:** set 3 under the floor two sessions running → set 3 −10 % (catch-up included).
 
