@@ -45,7 +45,7 @@ Supabase MCP is connected. Use it for migrations, schema inspection, and data qu
 
 ## Data model (`lift` schema)
 
-- **`exercises`** — static config: `gym_day` (1–3), `day_order`, `goal_reps`, increments, rest seconds, `form_cue`, flags (`is_bodyweight`, `is_optional`, `superset_group_id`, `is_superset_anchor`, `progression_hold_until_phase`, `max_weight` — equipment ceiling, default 80, nullable = no cap, see `.claude/rules/progression.md` § Equipment ceiling — `is_active` — false excludes from workout generation but retains history, used for retiring an exercise without deleting/renaming it).
+- **`exercises`** — static config: `gym_day` (1–3), `day_order`, `goal_reps`, increments, rest seconds, `form_cue`, flags (`is_bodyweight`, `is_optional`, `superset_group_id`, `is_superset_anchor`, `progression_hold_until_phase`, `max_weight` — equipment ceiling, default 80, nullable = no cap, see `.claude/rules/progression.md` § Equipment ceiling — `stance_labels` (LiftNative migration 029: stance names, easiest first; the superset columns are unused since then), `is_active` — false excludes from workout generation but retains history, used for retiring an exercise without deleting/renaming it).
 - **`exercise_state`** — per exercise: `set1/2/3_weight`, `progression_state` enum (incl. terminal `'maxed'`), `consecutive_failures`.
 - **`sessions`** / **`session_sets`** — per gym visit / per set. `target_reps` snapshotted at log time. A set is `completed` (has `actual_reps`) or `skipped` (has `skip_reason`); CHECK constraint enforces the pairing.
 - **`cycle_plan`** — 56 rows (7 phases × 8 days): run miles, `target_cadence`, rehab exercise + timing, `is_lift_day`. Cadence targets (180 spm) are displayed in the UI on run-day cards but actual cadence is not logged — see Open Items.
@@ -79,7 +79,7 @@ Read `.claude/rules/data.md` before adding `lift` tables, policies or foreign ke
 - **`current_gym_day` never resets.** It can lag behind the cycle cursor by any number of days.
 - **`plan_config` is the single source for thresholds.**
 - **Schema comments are authoritative.** When `index.html` logic and a schema comment disagree, the comment wins — reconcile, don't guess.
-- **Settled design decisions:** progression math, flare/deload/regression model, ROM-gating, rest timers (60 s / 180 s), superset rules. Don't re-litigate. Ask Ben for genuinely open questions (e.g. coach UX layer).
+- **Settled design decisions:** progression math, flare/deload/regression model, ROM-gating, rest timers (60 s / 180 s between sets, 75 s between exercises). Don't re-litigate. Ask Ben for genuinely open questions (e.g. coach UX layer).
 
 ## Working on this project
 

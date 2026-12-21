@@ -22,11 +22,15 @@ the App Group, and the app sends it on its next launch or foreground. A check-of
 Flow hours late, stamped with the tap's time.
 
 ## `goal_reps` on range lifts differs from the range (found 2026-12-13)
-Lateral raise has `goal_reps = 15` but `rep_range_low/high = 10/20`, floor 7; Curl (its superset partner, no range)
-also has 15. The native engine judges range-lift catch-up sets at `rep_range_low`, not `goal_reps`. Since the 2026-12-13
+Lateral raise has `goal_reps = 15` but `rep_range_low/high = 10/20`, floor 7; Curl also has 15,
+and gets the same range with migration 029 (it was the superset partner, without one). The native engine judges range-lift catch-up sets at `rep_range_low`, not `goal_reps`. Since the 2026-12-13
 revision (NATIVE_REDESIGN_PLAN.md §4) every set's `target_reps` is "today's number" (set 3: the +1/predicted target;
 sets 1–2: goal reps, or the predicted number on the judged catch-up set). Before it, every native set stored `goal_reps`.
 **Decided 2026-12-13 (Ben): keep both at 15.** `goal_reps` is the exercise's long-run rep goal, not the number
 for today. Three numbers, three jobs: `goal_reps` (the exercise's goal), T (set 3's advance line), and the day's set-3
 target (+1 or predicted, what he should expect to hit). A lower number on a given day comes from the target, never
 from editing `goal_reps`.
+
+## Stance codes in `session_sets.weight_lbs` (2026-12-21)
+Stance sets store the stance code there (1 = the first of `exercises.stance_labels`). Rows before that date are NULL:
+show reps only, never "Stance 0". Exclude `progression_type = 'stance'` from any weight or volume sum.

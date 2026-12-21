@@ -50,6 +50,7 @@ Classic threshold: set3 must reach **25 lbs** before auto-progression kicks in.
 `exercises.progression_type` (TEXT, default `'weight'`) gates alternate engines:
 - `'weight'` → classic/rep-ladder logic (all exercises by default)
 - `'stance'` → `runStanceProgression` (Plank with shoulder taps); stance codes stored in set1/2/3_weight: `1` = shoulder width, `2` = feet together
+  - Native (2026-12-21): the plank is retired; Copenhagen plank uses this type. Names come from `exercises.stance_labels`. Goal reps on set 3 in `ready` move set 3 up a stance, then set 2 and set 1 follow; goal on all three at the top stance → `maxed`. No stall/deload. Rules: `StanceProgression` in LiftNative.
 - Bodyweight exercises (`is_bodyweight = true`) exit `runProgressionEngine` early — no progression regardless of type. Ab roller is the example.
 - ROM hold: if `ex.progression_hold_until_phase` is set AND `APP.planState.rom_stage < ex.progression_hold_until_phase`, the engine returns early. This gate keys off `rom_stage` (not `current_phase`) — front squats and single-leg bench squat require `rom_stage = 3` (full ROM). A phase advance does not unlock this.
 
@@ -87,7 +88,8 @@ Used when `ex.progression_type === 'stance'`. Stance code in weight fields: 1 = 
 ## Progression is opt-in
 Weight (and stance) advances only when user taps "Confirm progression" on set 3 (`APP.progressionReady`). Stall counting and deload regressions remain automatic. Rep-ladder exercises show the confirm button (it advances weight when ceiling is hit). `progressionHint()` drives the button label.
 
-## Superset gotcha
+## Superset gotcha (PWA only)
+The native app has no supersets since 2026-12-21: lateral raise and curl are separate exercises (LiftNative migration 029 clears the columns).
 `finishExercise` skips **all** exercises sharing the same `superset_group_id` as the just-finished exercise, not just +1. Without this, the workout stalls on the un-logged partner exercise.
 
 ## Amber suppression (knee-aware)

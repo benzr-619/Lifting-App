@@ -17,15 +17,15 @@ Defines each exercise. Weights and progression state are stored separately.
 | `id` | uuid | PK |
 | `name` | text | Exercise name |
 | `gym_day` | 1/2/3 | Which of the 3-day split this belongs to |
-| `day_order` | smallint | Order within the day (supersets share the same value) |
+| `day_order` | smallint | Order within the day (no shared values since migration 029) |
 | `goal_reps` | smallint | Target reps per set |
 | `increment_lbs` | smallint | Weight step (always 5 lbs) |
 | `rest_short_seconds` | smallint | Rest after set 1 (default 60s) |
 | `rest_long_seconds` | smallint | Rest after set 2 (default 180s) |
 | `is_bodyweight` | bool | No weight tracked if true |
 | `is_optional` | bool | Finisher — skippable, never feeds stall/deload logic |
-| `superset_group_id` | uuid | Groups superset exercises; anchor drives weight |
-| `is_superset_anchor` | bool | True on the exercise that controls the superset weight |
+| `superset_group_id` | uuid | Unused since migration 029 (all NULL); kept for the PWA |
+| `is_superset_anchor` | bool | Unused since migration 029 (all false); kept for the PWA |
 | `progression_hold_until_phase` | smallint | Suppress all advances while `current_phase` < this value (null = always progress) |
 
 **🔑 Rehab relevance:** `progression_hold_until_phase` is the ROM gate — front squats and single-leg bench squats are locked to phase 3 because hitting goal reps at partial ROM (phases 1–2) is not a true progression signal.
@@ -202,6 +202,8 @@ Phases 1–3 are ROM-gated acute rehab stages. Phases 4–7 shift to training-lo
 
 ### Current Exercise Weights & State
 
+> Exercise lists updated 2026-12-21 (LiftNative migration 029, pending until applied). The weights are the June snapshot, except Copenhagen plank and Curl.
+
 **Gym Day 1** (next after Day 2 sessions clear)
 
 | Exercise | Set 1 | Set 2 | Set 3 | Goal Reps | State | Notes |
@@ -210,7 +212,7 @@ Phases 1–3 are ROM-gated acute rehab stages. Phases 4–7 shift to training-lo
 | Bench press | 45 | 50 | 60 | 12 | catch_up_set2 | Set 2 catching up to set 3 |
 | Renegade rows | 20 | 25 | 30 | 10 | catch_up_set2 | — |
 | Russian twists | 25 | 30 | 35 | 12 | catch_up_set2 | — |
-| Lateral lunge *(optional)* | 30 | 30 | 30 | 12 | ready | — |
+| Copenhagen plank *(optional)* | Short lever | Short lever | Short lever | 15/side | ready | Stance work: short lever (knee on bench) → long lever (foot on bench). Replaced Lateral lunge |
 
 **Gym Day 2** ← *next gym session*
 
@@ -218,9 +220,8 @@ Phases 1–3 are ROM-gated acute rehab stages. Phases 4–7 shift to training-lo
 |---|---|---|---|---|---|---|
 | Single-leg bench squat | 20 | 25 | 30 | 10 | catch_up_set2 | **HOLD until ROM Stage 3** (full ROM required) |
 | DB push press | 45 | 50 | 55 | 8 | ready | Knee-loading: amber-suppressed |
-| Lateral raise | 10 | 10 | 15 | 15 | ready | Superset with Curl |
-| Curl | 10 | 10 | 15 | 13 | ready | Superset with Lateral raise |
-| Plank w/ shoulder taps | BW | BW | BW | 12 | ready | — |
+| Lateral raise | 10 | 10 | 15 | 15 | ready | Range 10–20, floor 7 |
+| Curl | 15 | 15 | 15 | 15 | ready | Own exercise (no superset); range 10–20, floor 7 |
 | Y raise *(optional)* | 5 | 5 | 5 | 15 | ready | — |
 
 **Gym Day 3**
@@ -359,7 +360,7 @@ An agent cannot reorder the cursor itself (that would mean patching `plan_state`
 
 **Today's plan (cycle day 3):** Run day — 3.0 miles at 180 spm cadence. Do 5×45s Isometric Knee Pre-Load **before** the run. No gym session today.
 
-**Next gym session:** Gym Day 2 exercises (Single-leg bench squat, DB Push Press, Lateral Raise + Curl superset, Plank w/ shoulder taps). Scheduled for next cycle day that is a lift day (cycle day 4).
+**Next gym session:** Gym Day 2 exercises (Single-leg bench squat, DB Push Press, Lateral Raise, Curl, optional Y raise). Scheduled for next cycle day that is a lift day (cycle day 4).
 
 **Readiness:** 🟢 GREEN — last check-in 2026-06-06: pain 1/5, no swelling.
 
