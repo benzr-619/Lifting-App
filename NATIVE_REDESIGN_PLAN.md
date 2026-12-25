@@ -2,8 +2,9 @@
 
 Status: draft v1, 2026-11-20. Built from the consultant interview in the Lifting App project. Supersedes nothing yet. The PWA stays live until cutover (Phase 8).
 
-**Where things stand (2026-11-25):**
-- **Merged to `LiftNative` main:** Phases 0–6 (4b follow-ups, `shadow-validation`, cursor writer, Phase 6, Phase 5 included), the can't-run gates + text cleanup, and the rest-timer alerts. Migrations through 024. `native_cursor_live` is **off**: the PWA still owns the cursor.
+**Where things stand (2026-11-28):**
+- **Cursor cutover done 2026-11-28.** `native_cursor_live` is **on**: the native app owns the cursor and the PWA is no longer opened. Started at P4 D1 (clean cycles 1/2, last outcome clean, 0 rest days); `cutover_start` audit row written on the first Lift launch. `cycle_started_on` was set by hand to 2026-11-28 before that launch, because the writer would otherwise have taken the previous cycle's D1 (11-19) from `daily_log`. Pre-cutover snapshot **#2**; restore = `tools/snapshot.py restore 2 --apply`.
+- **Merged to `LiftNative` main:** Phases 0–6 (4b follow-ups, `shadow-validation`, cursor writer, Phase 6, Phase 5 included), the can't-run gates + text cleanup, and the rest-timer alerts. Migrations through 024.
 - **On `phase-6b-widget`, needs review + merge:** Phase 6b, mantras + home-screen widget. Migration **025 is already applied** to the live DB. Report: `LiftNative/PHASE6B_REPORT.md`.
 - **Lifts are logged in the native app only.** Runs and rehab stay in the PWA until cutover. Daily rule until then: open the PWA first, then native; never lift in the PWA.
 - **Critical path to switching:** shadow chip green or explained over several days → first real-device lift write verified → cutover per `LiftNative/SHADOW_AND_CUTOVER.md`. Phases 6b and 7 are not needed to switch.
@@ -108,6 +109,8 @@ Current targets:
 | 3 | Tricep extension | 15 | 55 | **20** | formula/cap |
 
 Plank (stance) and ab roller (bodyweight) are unchanged.
+
+**Program change (2026-12-21; migration 029, applied only on Ben's approval).** Lateral raise and curl are two normal exercises: this replaces every superset rule in this section. Curl uses lateral raise's range (10–20, floor 7). Lateral lunge → Copenhagen plank (stance work, short → long lever, 15 per side). Plank with shoulder taps retired. Rest between exercises 75 s.
 
 **Per-exercise flags (same rule, different cue):**
 - *Form-limited* (renegade rows, Russian twists, single-leg RDL, single-leg bench squat, lateral lunge): the set ends at the first rep where balance or position breaks, not when the muscle fails. That's the cue shown on set 3.
@@ -361,6 +364,11 @@ Each phase gets one Claude Code session. Hand Claude Code this file first: *"Rea
 
 **Phase 8: Cutover.**
 Run both apps in parallel for one full 8-day cycle and compare cursor and weights. Then freeze the PWA (read-only banner) and update CLAUDE.md and the rules files for the native codebase.
+
+**Today, rehab and weekly miles (decided 2026-11-25):**
+- **Today:** an optional (unscheduled) lift drops to a small dashed row below run and rehab; a scheduled lift keeps the hero. The exercise list under the cards is replaced by a glance strip of the current cycle (D1–D8, dots + miles, today highlighted); tap → Block.
+- **Rehab is strength work, built like a lift.** Tapping the rehab card opens the Workout/Log Set flow: form cue at top, sets, weight and reps where applicable, timed holds for isometrics, the same rest timer and Live Activity. Rehab exercises become `exercises` rows (category `rehab`) so they share `exercise_state`, `session_sets`, the progression engine and Progress history. Rehab sessions are their own `sessions` kind: they never advance `current_gym_day`, count as a lift, or count toward plateaus. Kept from the PWA: rehab is not frozen by deload. Plyo stays reps-only. Rehab stays optional and never touches the cursor, grading or flags.
+- **Weekly run miles target = phase cycle miles × 7/10** (the slowest on-budget pace, 8 cycle days in 10), replacing × 7/8. Phase 4: 22 → 15.4 mi/week. The current week is compared against the full target (being behind mid-week is expected). Per-cycle bars were rejected: a cycle can't fall below its own plan in a useful way.
 
 ## 7. Later (not in this build)
 - **Health signal review:** about 90 days after Phase 7, check which captured metrics actually track lifting progress, run tolerance, and flags, and which are noise. Schedule it when Phase 7 ships.
