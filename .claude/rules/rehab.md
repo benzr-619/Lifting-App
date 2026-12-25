@@ -7,6 +7,8 @@ metadata:
 
 # Rehab & Flare Engine
 
+> **Rehab exercises are retired (2026-12-25)** and the native app no longer shows or logs them. What this file says about rehab cards, sessions, timers, progression and the phase 7 activation describes the retired PWA only. The flare, deload, regression and cycle rules here are still the reference where the native plan doesn't override them.
+
 ## ROM stage cursor (`rom_stage`, `rom_stage_started_on`)
 Independent of `current_phase`. Advances on time elapsed, not on phase transitions. Three stages: 1=45°, 2=60°, 3=Full ROM.
 

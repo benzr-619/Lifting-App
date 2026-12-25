@@ -34,3 +34,9 @@ from editing `goal_reps`.
 ## Stance codes in `session_sets.weight_lbs` (2026-12-21)
 Stance sets store the stance code there (1 = the first of `exercises.stance_labels`). Rows before that date are NULL:
 show reps only, never "Stance 0". Exclude `progression_type = 'stance'` from any weight or volume sum.
+
+## Rehab rows are kept but unread (2026-12-25)
+Rehab was removed from the native app; no data was dropped. The 6 rehab `exercises` are still `is_active = true`, and old
+`sessions` rows with `kind = 'rehab'` (2 never completed) remain. So any query on `sessions` filters `kind = 'lift'` or a gym day, and any query
+for all exercises filters `category = 'lift'`. "Copenhagen plank" (gym day 1, stance) is a lift; "Copenhagen adduction
+plank" is the old rehab row.

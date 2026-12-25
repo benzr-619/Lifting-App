@@ -1,5 +1,7 @@
 # Phases 4–7 Design: Base Build Extension
 
+> **Rehab dropped (2026-12-25).** The Rehab columns, the "Rehab Changes" sections and the exercise summary are history, and the **phase 7 pre-run activation is dropped** with nothing in its place. Miles, lift days and run types still stand.
+
 This document captures the design for extending the rehab/run plan beyond Phase 3, building from ~12–14 miles/week to a 35 miles/week training base. It was designed to be implemented as additional rows in `cycle_plan` (days 25–56) with corresponding schema changes.
 
 ## Schema Changes Required
@@ -108,7 +110,7 @@ The triple-consecutive-day block (days 1–3) is the key probe. PFPS load tolera
 
 **Total: 35.5 miles**
 
-### Rehab Changes at Phase 7
+### Rehab Changes at Phase 7 (dropped 2026-12-25)
 - **The "rehab slot" is now a pre-run activation routine (~8–10 min):** mini-band lateral walks 2×15, banded hip flexion march 1×12 each side, A-skips 2×20m, single-leg calf raises 1×10 each, short foot 30 sec each side. No longer treatment — this is what a trained runner does before a workout.
 - The PFPS-specific content (VMO loading, valgus control) has been internalized into neuromuscular patterns by this point.
 - Keep TKE in the activation routine permanently as a 1-set maintenance item.

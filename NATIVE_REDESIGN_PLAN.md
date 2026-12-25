@@ -2,11 +2,13 @@
 
 Status: draft v1, 2026-11-20. Built from the consultant interview in the Lifting App project. Supersedes nothing yet. The PWA stays live until cutover (Phase 8).
 
+**Rehab removed (Ben, 2026-12-25).** The app tracks lifting and running only. Rehab isn't replaced by anything: no warm-up checklist, no calf work, and the **phase 7 pre-run activation is dropped**. All rehab data stays in the database (`rehab_log`, `sessions.kind`, `exercises.category`/`rehab_key`, the rehab exercises, `cycle_plan.rehab_exercise`/`rehab_timing`), unread. No migration. Rehab never affected grading, so cycle, run and lift rules are unchanged. This overrides every rehab mention below.
+
 **Where things stand (2026-11-28):**
 - **Cursor cutover done 2026-11-28.** `native_cursor_live` is **on**: the native app owns the cursor and the PWA is no longer opened. Started at P4 D1 (clean cycles 1/2, last outcome clean, 0 rest days); `cutover_start` audit row written on the first Lift launch. `cycle_started_on` was set by hand to 2026-11-28 before that launch, because the writer would otherwise have taken the previous cycle's D1 (11-19) from `daily_log`. Pre-cutover snapshot **#2**; restore = `tools/snapshot.py restore 2 --apply`.
 - **Merged to `LiftNative` main:** Phases 0–6 (4b follow-ups, `shadow-validation`, cursor writer, Phase 6, Phase 5 included), the can't-run gates + text cleanup, and the rest-timer alerts. Migrations through 024.
 - **On `phase-6b-widget`, needs review + merge:** Phase 6b, mantras + home-screen widget. Migration **025 is already applied** to the live DB. Report: `LiftNative/PHASE6B_REPORT.md`.
-- **Lifts are logged in the native app only.** Runs and rehab stay in the PWA until cutover. Daily rule until then: open the PWA first, then native; never lift in the PWA.
+- **Lifts are logged in the native app only.** Runs stay in the PWA until cutover. Daily rule until then: open the PWA first, then native; never lift in the PWA.
 - **Critical path to switching:** shadow chip green or explained over several days → first real-device lift write verified → cutover per `LiftNative/SHADOW_AND_CUTOVER.md`. Phases 6b and 7 are not needed to switch.
 - **Next:** review + merge 6b → fix the wallpapers (§6, Phase 6b result) → Phase 7 → Phase 8.
 - **Migration numbering:** next free number is **026**. Every session checks `supabase/migrations` on main and the live DB before numbering.
@@ -20,7 +22,7 @@ Status: draft v1, 2026-11-20. Built from the consultant interview in the Lifting
 
 | Topic | Decision |
 |---|---|
-| Center of gravity | Strength training first, run schedule/progression second, rehab optional. |
+| Center of gravity | Strength training first, run schedule/progression second. Rehab was optional, then removed 2026-12-25. |
 | Knee | Pain stays at 1–2 with no swelling. The remaining risk is mileage creep. Keep the **mileage-patience** machinery (8-day cycle, rest-day budget, clean-cycle phase advance, flagged-run deload/regress). Drop the morning pain/swelling gate, ROM stages, and readiness traffic light. |
 | Check-in | Journaling only: mood faces plus 2 prompts. Changes nothing in the plan. Picks the **mantra of the day** (added 2026-11-22): one is required to save, and a new one can be written right there (2026-11-25). |
 | Home-screen widget | "Check in" cue until today's check-in is saved, then the mantra of the day, plus today's intended workout (lift day, run miles/type). Added 2026-11-22, cue rule and Hybrid mockup 2026-11-25. |
@@ -65,7 +67,7 @@ Additive migrations only. Nothing is dropped, so history stays readable. Retired
 - `checkins`: date (unique), mood (1–5), grateful TEXT, intent TEXT.
 - `status_events`: type, started_on, ended_on, note. An audit trail for the status button.
 - `health_daily`: date, sleep_min, resting_hr, weight_lb, hrv NULL, stress NULL, body_battery NULL, source. Garmin-only fields are filled in Phase 7.
-- `rehab_log`: date, exercise_key, done BOOL. Optional checklist; replaces the localStorage rehab state.
+- `rehab_log`: date, exercise_key, done BOOL. Was the optional rehab checklist. Kept but unread since 2026-12-25.
 - `mantras` (migration 025): id, text (≤ 60 characters), active BOOL, sort_order. Ben's own mantras, edited in Settings or written in the check-in; turned off, never deleted. `checkins` gains `mantra_id`. Seed, in this order: *Love the grind* · *Abandon the self* · *You can just do things* · *Flow* · *Be bored* · *Do hard things*.
 - `rides`: hk_uuid (unique), date, duration_min, ride_type (E | T | X), z3plus_min, replaces_plan_day NULL, outcome (clean | flagged | NULL), source. Peloton/Garmin write cycling workouts to Apple Health; ride type is one tap after import.
 
@@ -245,7 +247,7 @@ Visual direction: the bold color-block mockup (`mockup-bold-blocks.html`). The p
 
 **Design system:** a single `DesignSystem.swift` (color tokens incl. dark-mode variants, type scale, spacing, radii, card/button/chip styles) extracted from the mockup. Every screen uses it; no raw colors or fonts in views. Screens the mockup doesn't cover get a mockup review before their phase (Block, Progress, widget); the rest are built from the design system and adjusted on the phone.
 
-1. **Today:** status pill (normal / deload / sick / travel; tap → Sick or Ski/Travel on/off) plus a Phase · Day badge. Lift hero with Start or Resume. Run card showing planned miles, which flips to actual miles when Health has the run, with a Clean/Flagged tap. On an easy-run day, a "Can't run?" link opens the release-valve tiers (short run → bike swap if the ledger allows) and the guarded adjacent swap when valid. A rehab row of optional chips. A check-in prompt if not done; once it is, the mantra takes the greeting's place.
+1. **Today:** status pill (normal / deload / sick / travel; tap → Sick or Ski/Travel on/off) plus a Phase · Day badge. Lift hero with Start or Resume. Run card showing planned miles, which flips to actual miles when Health has the run, with a Clean/Flagged tap. On an easy-run day, a "Can't run?" link opens the release-valve tiers (short run → bike swap if the ledger allows) and the guarded adjacent swap when valid. A check-in prompt if not done; once it is, the mantra takes the greeting's place.
 2. **Block:** replaces Calendar. The current 8-day cycle in order, plus rest-day budget (used/2), clean cycles toward the next phase (n/2), **run miles vs plan with the 80%/50% projection**, hard-session count (n/2), and bike ledger use. Upcoming phase preview. No free reordering.
 3. **Workout:** the mockup's log-set screen. Set 3 shows its target T ("aim for 16, stop if form breaks") and a Paused toggle. A progression strip: last 6 sessions of this exercise as a sparkline, plus "next milestone" (e.g., "16 at 60 → 65 lb next"). The rest timer launches a Live Activity: lock screen and Dynamic Island countdown, a local-notification chime, and Skip and +30s buttons.
 4. **Progress:** per-exercise history (Swift Charts) of set-3 weight over time with reps overlaid, weekly run mileage vs plan, and a `maxed` flag list.
@@ -365,9 +367,9 @@ Each phase gets one Claude Code session. Hand Claude Code this file first: *"Rea
 **Phase 8: Cutover.**
 Run both apps in parallel for one full 8-day cycle and compare cursor and weights. Then freeze the PWA (read-only banner) and update CLAUDE.md and the rules files for the native codebase.
 
-**Today, rehab and weekly miles (decided 2026-11-25):**
-- **Today:** an optional (unscheduled) lift drops to a small dashed row below run and rehab; a scheduled lift keeps the hero. The exercise list under the cards is replaced by a glance strip of the current cycle (D1–D8, dots + miles, today highlighted); tap → Block.
-- **Rehab is strength work, built like a lift.** Tapping the rehab card opens the Workout/Log Set flow: form cue at top, sets, weight and reps where applicable, timed holds for isometrics, the same rest timer and Live Activity. Rehab exercises become `exercises` rows (category `rehab`) so they share `exercise_state`, `session_sets`, the progression engine and Progress history. Rehab sessions are their own `sessions` kind: they never advance `current_gym_day`, count as a lift, or count toward plateaus. Kept from the PWA: rehab is not frozen by deload. Plyo stays reps-only. Rehab stays optional and never touches the cursor, grading or flags.
+**Today and weekly miles (decided 2026-11-25; rehab removed 2026-12-25):**
+- **Today:** an optional (unscheduled) lift drops below the run; a scheduled lift keeps the hero. The exercise list under the cards is replaced by a glance strip of the current cycle (D1–D8, dots + miles, today highlighted); tap → Block.
+- **Rehab as its own session kind: built 2026-11-25, removed 2026-12-25.** The timed-hold countdown in the workout stays for a possible timed lift.
 - **Weekly run miles target = phase cycle miles × 7/10** (the slowest on-budget pace, 8 cycle days in 10), replacing × 7/8. Phase 4: 22 → 15.4 mi/week. The current week is compared against the full target (being behind mid-week is expected). Per-cycle bars were rejected: a cycle can't fall below its own plan in a useful way.
 
 ## 7. Later (not in this build)
@@ -375,6 +377,7 @@ Run both apps in parallel for one full 8-day cycle and compare cursor and weight
 - **Post-phase-7 run plan:** a structured-workout plan within the 8+2 flexibility, sourced from Garmin Coach or a curated knowledge base. The app only needs a new `plan_id` plus `structure` JSON.
 
 ## 8. Decisions log (2026-11-20)
+- Rehab removed from the app, not replaced; phase 7 pre-run activation dropped; data kept (2026-12-25).
 - Non-run cycle days auto-complete.
 - Sick button only, open-ended. Injured not built. Deload stays automatic (flagged run) and is not user-facing as a button.
 - Progression = set-3 target T per exercise (Epley-derived, capped at goal+5), no RIR. Pause rule as in §4.

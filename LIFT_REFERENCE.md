@@ -3,6 +3,8 @@
 > **For use in external AI projects / productivity OS.**
 > Sections 1–5 describe the stable system. Section 6 (`## Current Status`) is the only section that should be overwritten periodically as your state changes.
 
+> **Rehab was removed 2026-12-25.** The app tracks lifting and running only, with nothing in rehab's place (the phase 7 pre-run activation is dropped too). Don't prescribe or log rehab. Rehab tables and columns stay in the database, unread.
+
 ---
 
 ## 1. Database Schema Summary
@@ -71,8 +73,8 @@ The atomic workout data. Every set in every session.
 
 ---
 
-### `cycle_plan` — The 24-day rehab blueprint
-3 phases × 8 days = 24 rows. This is static reference data — the cursor into it lives in `plan_state`.
+### `cycle_plan` — The 56-day run and lift blueprint
+7 phases × 8 days = 56 rows. This is static reference data — the cursor into it lives in `plan_state`.
 
 | Column | Purpose |
 |---|---|
@@ -80,13 +82,13 @@ The atomic workout data. Every set in every session.
 | `run_miles` | Prescribed distance (null = no run) |
 | `target_cadence` | Steps/min target on run days |
 | `is_lift_day` | Whether a gym session is prescribed |
-| `rehab_exercise` | The day's rehab protocol text |
-| `rehab_timing` | When to do it: `before_run` / `before_lift` / `after_lift` / `after_run` / `standalone` |
+| `rehab_exercise` | Old rehab text. Unused since 2026-12-25 |
+| `rehab_timing` | Unused since 2026-12-25 |
 
 ---
 
-### `plan_state` — Rehab cursor (singleton)
-One row. The live position in the rehab plan.
+### `plan_state` — Cycle cursor (singleton)
+One row. The live position in the run and lift plan.
 
 | Column | Purpose |
 |---|---|
@@ -134,7 +136,7 @@ One row per calendar day.
 | `run_completed` | Whether a run happened |
 | `run_actual_miles` | Actual distance logged |
 | `run_outcome` | `clean` / `flagged` / null. `flagged` = sharp pain, altered gait, or early abort. Triggers a flare immediately. |
-| `rehab_completed` | Whether the rehab exercise was done |
+| `rehab_completed` | Old PWA rehab tick. Unused since 2026-12-25 |
 
 ---
 
@@ -149,7 +151,9 @@ One row per calendar day.
 
 ---
 
-## 2. Current Rehab / Training State
+## 2. Current Training State
+
+> Phase 1 snapshot from June 2026; rehab columns and exercises below are history (rehab removed 2026-12-25). Read the live position from `plan_state`.
 
 ### Active Issue
 **Patellofemoral Pain Syndrome (PFPS)** — knee rehab and structured return-to-run program.
@@ -175,7 +179,7 @@ Phases 1–3 are ROM-gated acute rehab stages. Phases 4–7 shift to training-lo
 | 4 | 25–32 | ~22 mi | Consolidation | Eccentric calf raises, Copenhagen plank, TKE with band; isometric pre-load dropped as primary |
 | 5 | 33–40 | ~27.5 mi | 6th run day, triple consecutive block | Soleus calf raise, banded hip flexion/psoas march, drop landings |
 | 6 | 41–48 | ~30 mi | Strides, long run to 7.5 mi | A-skips + high knees drills, tibialis anterior work; step-downs maintenance only |
-| 7 | 49–56 | ~35.5 mi | Structured workout (fartlek), long run 10 mi | Pre-run activation routine consolidates all rehab; separate rehab block ends |
+| 7 | 49–56 | ~35.5 mi | Structured workout (fartlek), long run 10 mi | None (pre-run activation dropped 2026-12-25) |
 
 ### Phase 1 Prescribed 8-Session Cycle (cycle runs per-session not per-calendar)
 
@@ -190,7 +194,7 @@ Phases 1–3 are ROM-gated acute rehab stages. Phases 4–7 shift to training-lo
 | 7 | 7 | 3.5 mi @ 180 spm | 5×45s Isometric Knee Pre-Load | Before run | ✗ |
 | 8 | 8 | — | Heavy Goblet Lateral Band Walks (3×15) | After lift | ✓ |
 
-### Rehab Exercise Progression Across Phases
+### Rehab Exercise Progression Across Phases (history; dropped 2026-12-25)
 
 | Phase | Added | Phased Out |
 |---|---|---|
@@ -293,7 +297,7 @@ The engine computes the next weight and displays it, but nothing is written to t
 
 | Table | Safe operations | Notes |
 |---|---|---|
-| `daily_log` | INSERT one row per day | Log morning check-in: `knee_pain_level`, `joint_fullness`, `run_completed`, `run_actual_miles`, `run_outcome`, `rehab_completed`. Always use local date for `log_date`. |
+| `daily_log` | INSERT one row per day | Log morning check-in: `knee_pain_level`, `joint_fullness`, `run_completed`, `run_actual_miles`, `run_outcome`. Always use local date for `log_date`. |
 | `sessions` | INSERT a new session row | Set `gym_day` and `started_at`; leave `completed_at` null until done. |
 | `session_sets` | INSERT set rows into a session | Provide `set_status`, `weight_lbs`, `target_reps`, `actual_reps` (or `skip_reason`). |
 | `sessions.completed_at` | UPDATE after all sets logged | Mark the session complete. |
@@ -305,26 +309,26 @@ The engine computes the next weight and displays it, but nothing is written to t
 | Table/Object | Why |
 |---|---|
 | `exercise_state` | Updated by the progression engine only, after user confirmation. Writing weights directly bypasses the state machine and will corrupt progression. |
-| `plan_state` | Updated by `advanceCycleDay` and flare logic in `index.html`. External writes will desync the rehab cursor. |
+| `plan_state` | Updated by `advanceCycleDay` and flare logic in `index.html`. External writes will desync the cycle cursor. |
 | `plan_config` | Threshold source of truth — only change deliberately via the app or a known migration. |
 | `exercises` | Static library — changes are schema migrations, not runtime writes. |
 | `cycle_plan` | Static blueprint — do not modify at runtime. |
 | `v_readiness`, `v_phase_ready` | Views — read-only by nature. |
 
 ### Never touch
-- `plan_state.in_deload`, `plan_state.current_phase`, `plan_state.phase_flare_count` — these are computed state managed by flare/deload logic. Writing them externally will break the rehab safety system.
+- `plan_state.in_deload`, `plan_state.current_phase`, `plan_state.phase_flare_count` — these are computed state managed by flare/deload logic. Writing them externally will break the flare/deload safety system.
 
 ---
 
 ## 5. How to Reorder or Substitute a Week
 
-The rehab plan does **not** use calendar dates — it uses a session cursor. There is no "week" in the database; there is only "next session." The full plan is 56 sessions across 7 phases. Reordering is a matter of understanding the cursor and which sessions are pending.
+The plan does **not** use calendar dates — it uses a session cursor. There is no "week" in the database; there is only "next session." The full plan is 56 sessions across 7 phases. Reordering is a matter of understanding the cursor and which sessions are pending.
 
 ### Finding "this week's" planned sessions
 
 1. Read `plan_state.current_cycle_day` and `plan_state.current_gym_day`
 2. Compute the current plan day: `(current_phase - 1) * 8 + current_cycle_day`
-3. Look up that row in `cycle_plan` to find: run miles, rehab exercise, and whether it's a lift day
+3. Look up that row in `cycle_plan` to find: run miles and whether it's a lift day
 4. If `is_lift_day = true`, the gym session uses `current_gym_day`'s exercises from `lift.exercises`
 5. To project the next N sessions, iterate cycle_day forward (wrapping 8→1 per cycle) and gym_day forward (1→2→3→1) independently
 
@@ -332,7 +336,7 @@ The rehab plan does **not** use calendar dates — it uses a session cursor. The
 
 An agent cannot reorder the cursor itself (that would mean patching `plan_state`, which is unsafe). What it *can* do:
 
-- **Inform**: "Today's plan is a 3.0-mile run with isometric pre-load before it, no lift. Your next gym day is Day 2 exercises."
+- **Inform**: "Today's plan is a 3.0-mile run, no lift. Your next gym day is Day 2 exercises."
 - **Suggest a rest day**: If readiness is amber or red, suggest logging the day with no run/lift and incrementing `current_cycle_rest_days` awareness (the app handles the counter itself).
 - **Flag substitutions**: If travel equipment is limited, note which exercises can be skipped with `skip_reason = 'travel_equipment'` without triggering a flare.
 - **Propose a deload run**: If pain is at 3, a run can still happen at capped mileage (≤ 2.0 mi from `deload_run_mile_cap`), just log it and watch the next check-in.
@@ -352,13 +356,13 @@ An agent cannot reorder the cursor itself (that would mean patching `plan_state`
 
 **Today:** Sunday, June 7, 2026
 
-**Active issue:** PFPS rehab — structured return-to-run and strength program.
+**Rehab:** removed 2026-12-25. The rest of this snapshot is from June 2026.
 
-**Rehab phase:** Phase 1 of 7 (load introduction, 45° ROM, no plyometrics).
+**Phase:** Phase 1 of 7 (load introduction, 45° ROM, no plyometrics).
 
 **Cursor position:** Cycle day 3 of 8, Phase 1 of 7. 0 clean cycles banked (need 2 to advance to Phase 2).
 
-**Today's plan (cycle day 3):** Run day — 3.0 miles at 180 spm cadence. Do 5×45s Isometric Knee Pre-Load **before** the run. No gym session today.
+**Today's plan (cycle day 3):** Run day — 3.0 miles at 180 spm cadence. No gym session today.
 
 **Next gym session:** Gym Day 2 exercises (Single-leg bench squat, DB Push Press, Lateral Raise, Curl, optional Y raise). Scheduled for next cycle day that is a lift day (cycle day 4).
 

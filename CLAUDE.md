@@ -7,6 +7,8 @@ New area-specific detail is appended directly to a targeted `.claude/rules/<area
 
 ---
 
+> **Rehab was removed 2026-12-25** (Ben: not doing it any more, not replaced). This file describes the retired PWA, which is kept as it was. The live app is `../LiftNative`: lifting and running only. All rehab data stays in the DB, unread.
+
 Mobile-first PWA: Ben's 3-day lifting split + 84-day PFPS rehab/run cycle. Auto-calculated weights, a progression state machine, a daily schedule, rest timers, and a symptom-driven deload/regression engine.
 
 ## Architecture
