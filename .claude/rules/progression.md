@@ -7,6 +7,8 @@ metadata:
 
 # Progression Engine
 
+> **Native app (2026-12-31): set 3 is the only test for weighted lifts**, catch-up and stalls included. The rules are in `NATIVE_REDESIGN_PLAN.md` §4 (top) and LiftNative `CLAUDE.md`. What this file says about judging set 2 or set 1 describes the PWA.
+
 **Key functions:** `runProgressionEngine`, `progressionVariant`, `classicTargets`, `repFloor`, `repCeiling`, `computeProgressionStep`
 
 ## Shared progression math (`computeProgressionStep`)

@@ -75,6 +75,17 @@ Additive migrations only. Nothing is dropped, so history stays readable. Retired
 
 ## 4. Logic contracts (Swift engine)
 
+**Set 3 is the only test (2026-12-31, Ben). For weighted lifts this replaces every older rule below about catch-up, the set-3 target, the numbers on sets 1–2 and the stall line.** Stance, bodyweight and `maxed` work are unchanged, and so are T, the goal + 5 cap, the ranges, reps-only, the 80 lb cap, the −10 % deload and the 21-day detrain.
+
+1. **Advance:** once sets 1–2 are on their ramp targets, set 3 at T, clean → set 3 + 5 lb. Being caught up is read from the weights, so after a deload or detrain no session is spent confirming it.
+2. **Catch-up:** set 3 at base reps (goal, or the range low end), clean → the lagging set + 5 lb: set 2 to its target, then set 1. One step per session. Short or paused repeats the step. Reps on sets 1–2 never block or trigger anything. A skipped set still means the session changes nothing.
+3. **Set-3 target:** the latest set 3 + 1 if it was at this weight, catch-up included, capped at T. Reaching T during catch-up holds set 3 and still moves one step.
+4. **First session at a new set-3 weight** (going back to an old one counts): min(base, Epley-predicted reps), not raised to the rep floor, never shown below 5. Reps-only lifts keep `rep_range_floor` as the minimum, because Epley ignores arm weight.
+5. **Stall:** two sessions in a row with set 3 under the line → −10 %. The line is the rep floor. Until the floor has been reached once at the weight, it's the lower of the floor and predicted reps − 1, so an honest prediction is never a strike. *Why the floor comes back:* kept for good, the June prediction for bench at 60 lb (8) would have excused 8 and 8 in November after months at 12, and cancelled the only real deload. Reps-only lifts always use their floor.
+6. **Sets 1–2** show min(goal, predicted reps at that set's weight from the last set 3), same minimums. Guidance only.
+
+*Replay over 2026-06-04 → 12-31 (335 sessions, `HistoryReplayTests`):* 29 catch-up steps would not have happened, because set 3 was short of base reps. Strikes (10) and deloads (1) are the same.
+
 **Progression: same math, new trigger.** `computeProgressionStep` ports unchanged: catch-up order, rep ladder, stall/deload, 80 lb cap, `maxed`. Only the `progressionConfirmed` input changes.
 
 **One rule, a per-exercise number (revised 2026-11-20, replaces the RIR rule).** Set 3 has a target T: the rep count that shows you'd still hit goal reps after the next 5 lb jump. **Hit T clean on set 3 → advance.** No rating and no confirm tap.
@@ -148,7 +159,7 @@ Every progression shows its reason in one line: "16 at 60 → 65 lb next time."
 
 **Contract revision (2026-12-13, planned in the Claude.ai project chat).** The advance rule above is unchanged: hit T clean on set 3 → advance. What changes is the number you aim at, how set 2 is judged, and what counts as a plateau.
 
-*Set-3 rep target ("+1").* Set 3 always has a target, shown big, with "Last: N" beside it and T small as the advance line. It's stored in `session_sets.target_reps`.
+*Set-3 rep target ("+1", superseded 2026-12-31).* Set 3 always has a target, shown big, with "Last: N" beside it and T small as the advance line. It's stored in `session_sets.target_reps`.
 - **Normal:** target = reps on the most recent set 3 at this same weight + 1, whatever the gap since then. If +1 ≥ T, the target is T.
 - **After a set-3 weight change and through catch-up:** target = min(goal, predicted reps at the new weight), never below the rep floor. Predicted = Epley from the last set 3 at the old weight (the jump session's), rounded down. Range lifts use the range low end as "goal". +1 resumes once catch-up completes. Examples: SL bench squat 15 @ 30 → 35 lb: 8. Lateral raise 20 @ 15 → 20 lb: 7. The same rule covers a stall deload or detrain (predicted ≥ goal → goal). No history at all → goal.
 - **A floor, not a stop:** keep going while form is clean. Knee-loading lifts (front squat, single-leg bench squat, push press) still stop at T.
@@ -156,7 +167,7 @@ Every progression shows its reason in one line: "16 at 60 → 65 lb next time."
 
 *Three rep numbers, three jobs (Ben, 2026-12-13).* **Goal reps** (`exercises.goal_reps`) is the exercise's long-run goal and only changes when Ben decides (lateral raise and curl stay at 15). **T** is set 3's advance line. **Today's number** is what he should expect to hit today, so the screen never shows a number he can't hit: set 3's target above, and "Goal N" on sets 1–2. On sets 1–2 that's goal reps, except on the catch-up set being judged this session, where it's the last set 3's e1RM predicted at that set's weight, capped at goal reps and never below the rep floor (range lifts: the range low end). A ramp set well below set 3 predicts past goal, so it shows goal; lateral raise's catch-up sets are judged at 15 lb and show 15. All three sets store today's number in `target_reps`. A superset partner's set-3 target is bounded by its anchor's floor, not its own, since it never stalls (curl after 15 → 20: 7, not 12).
 
-*Set 2 (and set 1).* A catch-up set that misses repeats its step next session. Nothing else: it never counts toward stall/deload and never blocks set 3. **Stall/deload is judged on set 3 in every state:** set 3 under the floor two sessions running → set 3 −10 % (catch-up included).
+*Set 2 (and set 1), superseded 2026-12-31.* A catch-up set that misses repeats its step next session. Nothing else: it never counts toward stall/deload and never blocks set 3. **Stall/deload is judged on set 3 in every state:** set 3 under the floor two sessions running → set 3 −10 % (catch-up included).
 
 *Superset.* Weights: the anchor decides, curl copies set-for-set (unchanged). Rep targets: each exercise's own +1 from its own last set 3; curl's never comes from lateral raise's reps. Only the anchor can stall/deload; curl reps are logged and shown, never acted on.
 
