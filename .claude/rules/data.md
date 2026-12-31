@@ -47,3 +47,7 @@ plank" is the old rehab row.
 -10% deload turn 3 into 5); the native app guards it in `Loads`. The standing "Y raise" (`a2000006`) is `is_active = false`
 from the same migration. Session `b02e9023` (2026-12-31) has set 1 on the old exercise and sets 2-3 on the new one, so don't
 assume an exercise has 3 rows per session. **Written, not applied yet** (check the column before relying on it).
+
+## Reps in the weight columns (2026-12-31, LiftNative migration 031)
+For "Ab roller" (`a3000005`) `exercise_state.set1/2/3_weight` hold the reps of its last completed session, not pounds, and
+`maxed` means maintain. Exclude `is_bodyweight` rows from any weight sum. **Written, not applied yet.**

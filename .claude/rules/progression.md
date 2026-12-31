@@ -51,11 +51,12 @@ Classic threshold: set3 must reach **25 lbs** before auto-progression kicks in.
 - `'weight'` → classic/rep-ladder logic (all exercises by default)
 - `'stance'` → `runStanceProgression` (Plank with shoulder taps); stance codes stored in set1/2/3_weight: `1` = shoulder width, `2` = feet together
   - Native (2026-12-21): the plank is retired; Copenhagen plank uses this type. Names come from `exercises.stance_labels`. Goal reps on set 3 in `ready` move set 3 up a stance, then set 2 and set 1 follow; goal on all three at the top stance → `maxed`. No stall/deload. Rules: `StanceProgression` in LiftNative.
-- Bodyweight exercises (`is_bodyweight = true`) exit `runProgressionEngine` early — no progression regardless of type. Ab roller is the example.
+- Bodyweight exercises (`is_bodyweight = true`) exit `runProgressionEngine` early — no progression regardless of type.
+  - Native (2026-12-31, migration 031): the ab roller is the exception. Bodyweight with `rep_range_reps_only` runs `RepsProgression`: set 3 last + 1 to 15, then set 2, then set 1, then maintain (`maxed`) after 15/15/15 twice in a row. Rules: LiftNative `RepsProgression.swift`.
 - ROM hold: if `ex.progression_hold_until_phase` is set AND `APP.planState.rom_stage < ex.progression_hold_until_phase`, the engine returns early. This gate keys off `rom_stage` (not `current_phase`) — front squats and single-leg bench squat require `rom_stage = 3` (full ROM). A phase advance does not unlock this.
 
 ## Finishers
-Optional exercises (`is_optional = true`) **do** run through the full progression engine — the old `is_optional` guard was removed. Only ab roller is exempt (bodyweight). Lateral lunge = classic. Y raise = rep-ladder (5 lbs currently).
+Optional exercises (`is_optional = true`) **do** run through the full progression engine — the old `is_optional` guard was removed. Only ab roller is exempt (bodyweight; the native app gives it a reps-only progression, see above). Lateral lunge = classic. Y raise = rep-ladder (5 lbs currently).
 
 ## Rep-ladder state machine
 When `progressionVariant` returns `'rep_ladder'` and `progState === 'ready'`:
