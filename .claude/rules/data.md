@@ -40,3 +40,10 @@ Rehab was removed from the native app; no data was dropped. The 6 rehab `exercis
 `sessions` rows with `kind = 'rehab'` (2 never completed) remain. So any query on `sessions` filters `kind = 'lift'` or a gym day, and any query
 for all exercises filters `category = 'lift'`. "Copenhagen plank" (gym day 1, stance) is a lift; "Copenhagen adduction
 plank" is the old rehab row.
+
+## Weights that aren't multiples of 5 (2026-12-31, LiftNative migration 030)
+`exercises.extra_weights SMALLINT[]` (NULL = none) lists loadable weights off the `increment_lbs` grid. Only "Prone Y raise"
+(`a2000007`, day 2, optional) has one: {3}. The PWA's math rounds to 5s and can't handle such a weight (ramp targets and the
+-10% deload turn 3 into 5); the native app guards it in `Loads`. The standing "Y raise" (`a2000006`) is `is_active = false`
+from the same migration. Session `b02e9023` (2026-12-31) has set 1 on the old exercise and sets 2-3 on the new one, so don't
+assume an exercise has 3 rows per session. **Written, not applied yet** (check the column before relying on it).
